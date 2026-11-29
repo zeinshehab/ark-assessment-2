@@ -406,6 +406,24 @@ fail and warning colours. Some places that carry meaning were grey, or used the 
 - **Checks:** every colour is paired with the word it encodes. Measured contrast is 4.6–8.8:1 in both themes (WCAG
   AA asks for 4.5:1).
 
+### Step 14: light/dark theme toggle
+- **A toggle in the header switches between the light and dark themes.** Before, the theme could only follow the
+  operating system.
+  - Until the visitor clicks it, the page still follows the system.
+  - The choice is remembered in the browser and overrides the system theme from then on.
+  - The button shows the theme it switches to (a moon in light, a sun in dark; drawn SVG icons), with a matching
+    label for screen readers, and a 44 px target on touch screens.
+- **No flash of the wrong theme.** A small `theme.js` loads in the page head before the first paint and applies the
+  saved choice. It is a separate file, not an inline script, because the Content-Security-Policy forbids inline
+  scripts.
+- **Each colour is now defined once, as a light/dark pair (CSS `light-dark()`).** Before, the dark values were a
+  second copy inside a system-only media query. The toggle just pins `color-scheme`, so dropdowns, checkboxes and
+  scrollbars switch with it.
+  - It needs a 2024-or-newer browser (Safari 17.5+, Chrome 123+, Firefox 120+).
+- **Tried and dropped:** a "settled by the evidence" summary with a one-time settle animation on converged runs. It
+  passed review for normal motion, but the reduced-motion path could not be captured as evidence; the user chose
+  the theme toggle instead.
+
 ## 4. Removed or deliberately not built
 
 **Removed:**
