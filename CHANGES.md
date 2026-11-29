@@ -387,6 +387,25 @@ A structured critique of the "New review" screen (usability heuristics plus an a
 - **Fix found along the way: UI files are now served with `Cache-Control: no-cache`.** Without it, browsers kept the
   old `app.js` and `app.css` after a deploy and ran the old UI against the new API. A test checks the header.
 
+### Step 13: colour that encodes meaning
+A colour audit of the UI. The palette was already in place: the generator is indigo, the reviewer teal, plus pass,
+fail and warning colours. Some places that carry meaning were grey, or used the wrong colour:
+- **Benchmark table:**
+  - draft and after-review scores are now chips, green only when every hidden test passes;
+  - outcomes are coloured: *defect fixed* green, *made worse* / *defect missed* red, *draft passed* grey.
+  - The two tasks the review actually fixed now stand out (`0/16 → 16/16`, `3/4 → 4/4`); before, they looked like
+    every other row.
+- **Finding states stop using red for things that aren't failures:**
+  - *accepted* = indigo (in progress);
+  - *open*, *declined*, *disputed* = amber (still needs attention);
+  - *reverted* stays red, and *fixed* / *withdrawn* stay green.
+- **"Needs a human decision" is amber, not the error red.** Escalating a dispute is a designed outcome, not a
+  failure.
+- **Deliberately unchanged:** the primary button and the active tab stay neutral. The two brand hues mean
+  *generator* and *reviewer*, and using one for "Start review" would blur that.
+- **Checks:** every colour is paired with the word it encodes. Measured contrast is 4.6–8.8:1 in both themes (WCAG
+  AA asks for 4.5:1).
+
 ## 4. Removed or deliberately not built
 
 **Removed:**
