@@ -129,6 +129,14 @@ tr.link:hover td { background: var(--paper); }
            padding: 14px 18px; }
 .problem h3 { margin: 0 0 4px; font-size: 16px; color: var(--block); }
 .problem p { margin: 4px 0; max-width: 80ch; }
+/* escalation is a designed outcome, not an error: attention (amber), not failure (red) */
+.problem.attention { border-color: var(--warn); background: var(--warn-soft); }
+.problem.attention h3 { color: var(--warn); }
+/* benchmark outcomes */
+.outcome { font-weight: 600; }
+.outcome.good { color: var(--pass); }
+.outcome.bad { color: var(--block); }
+.outcome.neutral { color: var(--muted); font-weight: 400; }
 .problem details { margin-top: 6px; font-size: 14px; color: var(--muted); }
 
 /* the three-column conversation: generator | evidence & referee | reviewer */
@@ -164,8 +172,12 @@ tr.link:hover td { background: var(--paper); }
 .decision .verb.accept { color: var(--pass); } .decision .verb.decline { color: var(--block); }
 .decision q { color: var(--muted); }
 .state { font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+/* finding outcomes: green = settled well, red = a change was rolled back, amber = still needs attention
+   (open, declined, disputed), indigo = accepted and in progress, grey = downgraded. Always paired with the word. */
 .state.fixed, .state.withdrawn { color: var(--pass); }
-.state.reverted, .state.disputed, .state.open, .state.accepted, .state.declined { color: var(--block); }
+.state.reverted { color: var(--block); }
+.state.open, .state.declined, .state.disputed { color: var(--warn); }
+.state.accepted { color: var(--gen); }
 .state.late_objection { color: var(--muted); }
 
 .tabs { display: flex; gap: 6px; margin: 40px 0 12px; flex-wrap: wrap; }
