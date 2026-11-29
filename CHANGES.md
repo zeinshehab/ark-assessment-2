@@ -369,6 +369,14 @@ A structured critique of the "New review" screen (usability heuristics plus an a
     in keyboard order), with a larger click target.
 - **The submit row sets expectations.** "Runs one at a time and usually takes 2 to 5 minutes". The button shows
   "Starting…" while the request is in flight, and Ctrl/⌘+Enter also starts a run.
+- **The landing previews the product's idea.**
+  - The grey description paragraph is replaced by the run page's own three-party header: *Generator* (indigo),
+    *Evidence and rulings* (grey, with dashed edges), *Reviewer* (teal), with one line per party.
+  - The middle column carries the thesis at full strength: fixed rules settle disagreements, and neither model can
+    overrule a failing test.
+  - The critique found the first screen gave no hint of the generator-versus-reviewer story the panel is there to
+    judge. It now shows the same structure a run does, with no new colours or styles.
+  - `/api/status` reports the configured model names, so the strip never goes stale.
 - **Fix found along the way: UI files are now served with `Cache-Control: no-cache`.** Without it, browsers kept the
   old `app.js` and `app.css` after a deploy and ran the old UI against the new API. A test checks the header.
 
