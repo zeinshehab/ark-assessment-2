@@ -377,6 +377,13 @@ A structured critique of the "New review" screen (usability heuristics plus an a
   - The critique found the first screen gave no hint of the generator-versus-reviewer story the panel is there to
     judge. It now shows the same structure a run does, with no new colours or styles.
   - `/api/status` reports the configured model names, so the strip never goes stale.
+- **Legible on a projector** (the demo is mirrored or screen-shared).
+  - **Type is one step larger everywhere:** body text 16 px, small text 13–15 px, up from 12–14 px. The run page,
+    where the demo spends most of its time, benefits too.
+  - **The light theme's grey text is a shade darker.** Measured contrast for the status strip, hints and secondary
+    text is now 6–7:1 in both themes; WCAG AA asks for 4.5:1.
+  - **`color-scheme: light dark`:** dropdowns, checkboxes, the number spinner and scrollbars now turn dark in dark mode.
+  - **Clearer status labels:** "0 of 190k generator tokens today" (was "190.0k tokens") and "version <sha>" (was "v").
 - **Fix found along the way: UI files are now served with `Cache-Control: no-cache`.** Without it, browsers kept the
   old `app.js` and `app.css` after a deploy and ran the old UI against the new API. A test checks the header.
 
