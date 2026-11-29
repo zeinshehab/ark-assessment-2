@@ -46,7 +46,7 @@ function problemText(body, code) {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const tokens = (u) => (u ? (u.prompt_tokens || 0) + (u.completion_tokens || 0) : 0);
-const kTokens = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+const kTokens = (n) => (n >= 1000 ? `${Number((n / 1000).toFixed(1))}k` : String(n));  // 190k, 4.4k
 function duration(seconds) {
   if (seconds === null || seconds === undefined) return null;
   const m = Math.floor(seconds / 60), s = Math.round(seconds % 60);
@@ -72,8 +72,8 @@ async function refreshStatus() {
       provider("groq", "Groq"), provider("gemini", "Gemini"),
       el("span", {}, q.running || q.waiting ? `${q.running} running, ${q.waiting} waiting` : "Queue empty"),
       el("span", { title: "Generator tokens used today / daily budget" },
-        `${kTokens(status.tokens_today.generator)} of ${kTokens(status.tokens_today.generator_budget)} tokens`),
-      el("span", { title: "Running version" }, `v ${status.version.slice(0, 7)}`));
+        `${kTokens(status.tokens_today.generator)} of ${kTokens(status.tokens_today.generator_budget)} generator tokens today`),
+      el("span", { title: "Running version" }, `version ${status.version.slice(0, 7)}`));
   } catch (error) {
     health.replaceChildren(el("span", {}, el("span", { class: "dot down" }), "Service unreachable"));
   }
@@ -103,34 +103,58 @@ const PROBLEMS = {
 // ---------- pages ----------
 
 async function newReviewPage() {
-  const form = el("form", { class: "panel" });
+  const maxRounds = status ? status.max_iterations : 4;
+  const form = el("form", { class: "panel new-review" });
+  const examples = el("select", { id: "example" }, el("option", { value: "" }, "Choose a task with a known trap…"));
   const task = el("textarea", { id: "task", required: true, maxlength: status ? status.max_task_chars : 4000,
+    "aria-describedby": "task-hint",
     placeholder: "Describe the function you need, in plain words: what it takes, what it returns, and what should happen with bad input." });
-  const examples = el("select", { id: "example", "aria-label": "Start from an example" },
-    el("option", { value: "" }, "Start from an example task…"));
-  const rounds = el("input", { id: "rounds", type: "number", min: 1, max: status ? status.max_iterations : 4,
-    value: status ? status.max_iterations : 4 });
+  const replaced = el("p", { class: "hint replaced", role: "status" });
+  const rounds = el("input", { id: "rounds", type: "number", min: 1, max: maxRounds, value: maxRounds,
+    "aria-describedby": "rounds-hint" });
   const inject = el("input", { type: "checkbox", id: "inject" });
   const error = el("p", { class: "form-error", role: "alert" });
   const submit = el("button", { class: "primary", type: "submit" }, "Start review");
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 
   form.append(
-    el("label", { for: "task" }, "What should the code do?"), task,
-    el("div", { class: "row" },
-      el("div", {}, el("label", { for: "example" }, "Or pick an example"), examples),
-      el("div", { class: "narrow" }, el("label", { for: "rounds" }, "Max rounds"), rounds),
-      el("div", { class: "narrow" }, submit)),
-    status && status.demo_injection ? el("p", { class: "hint" }, el("label", { class: "check" }, inject,
-      "Add one deliberately wrong review finding, to see how disagreement is handled")) : null,
+    el("label", { for: "example" }, "Start from an example ", el("span", { class: "optional" }, "(optional)")),
+    examples,
+    el("label", { for: "task", class: "spaced" }, "What should the code do?"), task, replaced,
+    el("p", { class: "hint", id: "task-hint" }, "Plain words are fine. Mention the edge cases and bad input you care about."),
+    el("fieldset", { class: "options" }, el("legend", {}, "Options"),
+      el("div", { class: "option" }, el("label", { for: "rounds" }, "Review rounds, at most"), rounds,
+        el("p", { class: "hint", id: "rounds-hint" },
+          "A round is tests, lint, a review and a revision. Most runs settle in 1 to 3.")),
+      status && status.demo_injection ? el("label", { class: "check" }, inject,
+        el("span", {}, "Add one deliberately wrong review finding, to see how a disagreement is settled")) : null),
+    el("div", { class: "submit-row" }, submit,
+      el("p", { class: "hint" }, "Runs one at a time and usually takes 2 to 5 minutes. ",
+        el("kbd", {}, mac ? "⌘" : "Ctrl"), " + ", el("kbd", {}, "Enter"), " also starts it.")),
     error);
 
+  // Loading an example replaces the task text. If you had written your own, offer it back instead of losing it.
+  let ownText = "";
   examples.addEventListener("change", () => {
     const chosen = examples.selectedOptions[0];
-    if (chosen.value) task.value = chosen.dataset.prompt;
+    if (!chosen.value) return;
+    const isExample = [...examples.options].some((o) => o.value && o.dataset.prompt === task.value);
+    if (task.value.trim() && !isExample) ownText = task.value;
+    task.value = chosen.dataset.prompt;
+    replaced.replaceChildren();
+    if (ownText) {
+      replaced.append("The example replaced the text you wrote. ", el("button", { type: "button", class: "link",
+        onclick: () => { task.value = ownText; ownText = ""; examples.value = ""; replaced.replaceChildren(); task.focus(); } },
+        "Put my text back"));
+    }
+  });
+  task.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); }
   });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     submit.disabled = true;
+    submit.textContent = "Starting…";
     error.textContent = "";
     try {
       const run = await api("/api/runs", { method: "POST", body: JSON.stringify({
@@ -139,17 +163,29 @@ async function newReviewPage() {
     } catch (e) {
       error.textContent = e.message;
       submit.disabled = false;
+      submit.textContent = "Start review";
     }
   });
 
   const recent = el("div", {}, el("p", { class: "muted" }, "Loading your runs…"));
-  show(el("h1", {}, "New review"),
-    el("p", { class: "muted" }, "Groq writes the code and its tests. Gemini reviews them with the test and lint results in hand. They go back and forth until the tests pass, lint is clean and no blocking finding is left."),
-    form, el("h2", {}, "Your recent runs"), recent);
+  // The same three parties, colours and order as the run page's conversation: a preview of what a run shows.
+  const model = (name, fallback) => (status && status[name]) || fallback;
+  const intro = el("section", { class: "intro", "aria-label": "How a review works" },
+    el("div", { class: "party" }, el("div", { class: "who gen" }, `Generator · ${model("generator_model", "Groq")}`),
+      el("p", {}, "Writes the code and its tests, then revises: accepts or declines each finding, with a reason.")),
+    el("div", { class: "party" }, el("div", { class: "who ref" }, "Evidence and rulings"),
+      el("p", {}, "Tests and lint run every round. Fixed rules settle disagreements; neither model can overrule a failing test.")),
+    el("div", { class: "party" }, el("div", { class: "who rev" }, `Reviewer · ${model("reviewer_model", "Gemini")}`),
+      el("p", {}, "Reviews with the results in hand. Withdraws or maintains a finding when it is declined.")),
+    el("p", { class: "settled" }, "A run is done when the tests pass, lint is clean and no blocking finding is left."));
+  show(el("h1", {}, "New review"), intro, form, el("h2", {}, "Your recent runs"), recent);
   task.focus();
 
+  // prompt files wrap at a fixed width: join single line breaks, keep blank-line paragraphs
+  const unwrap = (text) => text.trim().replace(/([^\n])\n(?!\n)/g, "$1 ");
   api("/api/examples").then((list) => list.forEach((ex) =>
-    examples.append(el("option", { value: ex.id, "data-prompt": ex.prompt }, `${ex.id} (${ex.trap})`)))).catch(() => {});
+    examples.append(el("option", { value: ex.id, "data-prompt": unwrap(ex.prompt) },
+      `${ex.id}: ${ex.trap.replace(/\s*\((.*)\)\s*$/, ", $1")}`)))).catch(() => {});
   api("/api/runs").then((runs) => recent.replaceChildren(runsTable(runs.slice(0, 5))))
     .catch((e) => recent.replaceChildren(el("p", { class: "form-error" }, e.message)));
 }
