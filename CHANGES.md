@@ -387,6 +387,43 @@ A structured critique of the "New review" screen (usability heuristics plus an a
 - **Fix found along the way: UI files are now served with `Cache-Control: no-cache`.** Without it, browsers kept the
   old `app.js` and `app.css` after a deploy and ran the old UI against the new API. A test checks the header.
 
+### Step 13: colour that encodes meaning
+A colour audit of the UI. The palette was already in place: the generator is indigo, the reviewer teal, plus pass,
+fail and warning colours. Some places that carry meaning were grey, or used the wrong colour:
+- **Benchmark table:**
+  - draft and after-review scores are now chips, green only when every hidden test passes;
+  - outcomes are coloured: *defect fixed* green, *made worse* / *defect missed* red, *draft passed* grey.
+  - The two tasks the review actually fixed now stand out (`0/16 → 16/16`, `3/4 → 4/4`); before, they looked like
+    every other row.
+- **Finding states stop using red for things that aren't failures:**
+  - *accepted* = indigo (in progress);
+  - *open*, *declined*, *disputed* = amber (still needs attention);
+  - *reverted* stays red, and *fixed* / *withdrawn* stay green.
+- **"Needs a human decision" is amber, not the error red.** Escalating a dispute is a designed outcome, not a
+  failure.
+- **Deliberately unchanged:** the primary button and the active tab stay neutral. The two brand hues mean
+  *generator* and *reviewer*, and using one for "Start review" would blur that.
+- **Checks:** every colour is paired with the word it encodes. Measured contrast is 4.6–8.8:1 in both themes (WCAG
+  AA asks for 4.5:1).
+
+### Step 14: light/dark theme toggle
+- **A toggle in the header switches between the light and dark themes.** Before, the theme could only follow the
+  operating system.
+  - Until the visitor clicks it, the page still follows the system.
+  - The choice is remembered in the browser and overrides the system theme from then on.
+  - The button shows the theme it switches to (a moon in light, a sun in dark; drawn SVG icons), with a matching
+    label for screen readers, and a 44 px target on touch screens.
+- **No flash of the wrong theme.** A small `theme.js` loads in the page head before the first paint and applies the
+  saved choice. It is a separate file, not an inline script, because the Content-Security-Policy forbids inline
+  scripts.
+- **Each colour is now defined once, as a light/dark pair (CSS `light-dark()`).** Before, the dark values were a
+  second copy inside a system-only media query. The toggle just pins `color-scheme`, so dropdowns, checkboxes and
+  scrollbars switch with it.
+  - It needs a 2024-or-newer browser (Safari 17.5+, Chrome 123+, Firefox 120+).
+- **Tried and dropped:** a "settled by the evidence" summary with a one-time settle animation on converged runs. It
+  passed review for normal motion, but the reduced-motion path could not be captured as evidence; the user chose
+  the theme toggle instead.
+
 ## 4. Removed or deliberately not built
 
 **Removed:**

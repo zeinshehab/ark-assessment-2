@@ -241,9 +241,20 @@ async function benchmarkPage() {
         onkeydown: (e) => { if (e.key === "Enter") location.hash = `#/benchmark/${r.task}`; } },
         el("td", {}, el("code", {}, r.task)), el("td", {}, r.trap),
         el("td", {}, el("span", { class: `status ${r.status}` }, r.status)), el("td", {}, r.rounds),
-        el("td", {}, r.baseline ? `${r.baseline.passed}/${r.baseline.total}` : "–"),
-        el("td", {}, r.final ? `${r.final.passed}/${r.final.total}` : "–"),
-        el("td", {}, r.outcome), el("td", {}, r.findings)))));
+        el("td", {}, score(r.baseline)), el("td", {}, score(r.final)),
+        el("td", {}, el("span", { class: `outcome ${outcomeTone(r.outcome)}` }, r.outcome)), el("td", {}, r.findings)))));
+}
+
+// Hidden-test scores as chips: green only when every hidden test passes, so a fixed defect reads red → green.
+function score(s) {
+  if (!s) return "–";
+  return el("span", { class: `chip ${s.all_passed ? "pass" : "fail"}` }, `${s.passed}/${s.total}`);
+}
+
+function outcomeTone(outcome) {
+  if (outcome === "defect fixed" || outcome === "improved") return "good";
+  if (outcome === "MADE WORSE" || outcome === "defect missed") return "bad";
+  return "neutral";  // the draft already passed: nothing for the review to fix
 }
 
 // ---------- the run view ----------
@@ -303,7 +314,7 @@ function verdict(record, steps, findings) {
   }
   const escalated = record.escalated_to_human || [];
   if (escalated.length) {
-    out.push(el("div", { class: "problem" }, el("h3", {}, "Needs a human decision"),
+    out.push(el("div", { class: "problem attention" }, el("h3", {}, "Needs a human decision"),
       el("p", {}, `The models still disagree about ${escalated.map((id) => `${id} (${findings[id] ? findings[id].title : ""})`).join(", ")}. Neither side's evidence settled it, so the loop stopped arguing.`)));
   }
   return out;
