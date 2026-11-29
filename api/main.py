@@ -98,6 +98,8 @@ async def observe(request: Request, call_next):
         log.info("request", extra={"request_id": request_id, "method": request.method, "route": route,
                                    "status": response.status_code, "latency_ms": round(seconds * 1000)})
     response.headers["X-Request-ID"] = request_id
+    if not request.url.path.startswith("/api/"):  # UI files: revalidate every time, so a deploy is seen at once
+        response.headers.setdefault("Cache-Control", "no-cache")
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self' data:; "
