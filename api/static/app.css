@@ -53,6 +53,16 @@ textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
 .check input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--gen); }
 .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 
+/* landing intro: the run page's three parties, in the same colours and order */
+.intro { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 4px 0 28px; }
+.intro .party p { margin: 10px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.intro .party:first-child p { padding-right: 22px; }
+.intro .party:nth-child(2) { border-left: 1px dashed var(--line); border-right: 1px dashed var(--line); }
+.intro .party:nth-child(2) p { text-align: center; padding: 0 18px 4px; color: var(--ink); }
+.intro .party:nth-child(3) p { padding-left: 22px; }
+.intro .settled { grid-column: 1 / -1; margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line);
+                  font-size: 14px; color: var(--ink); }
+
 /* new review form: example → task → options → start */
 .new-review label.spaced { margin-top: 20px; }
 .new-review .optional { font-weight: 400; color: var(--muted); }
@@ -174,6 +184,11 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
   .top, main { padding-left: 16px; padding-right: 16px; }
   .health { margin-left: 0; }
   .options { grid-template-columns: 1fr; }
+  .intro { grid-template-columns: 1fr; gap: 14px; }
+  .intro .who.ref, .intro .who.rev { display: block; text-align: left; }
+  .intro .party:nth-child(n) { border: 0; }
+  .intro .party p, .intro .party:nth-child(n) p { padding: 0; text-align: left; margin-top: 6px; }
+  .intro .settled { margin-top: 0; }
   .voices { grid-template-columns: 1fr; }
   .who.ref, .who.rev { display: none; }
   .col.gen, .col.rev { padding: 8px 0; }

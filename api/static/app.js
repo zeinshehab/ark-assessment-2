@@ -168,9 +168,17 @@ async function newReviewPage() {
   });
 
   const recent = el("div", {}, el("p", { class: "muted" }, "Loading your runs…"));
-  show(el("h1", {}, "New review"),
-    el("p", { class: "muted" }, "Groq writes the code and its tests. Gemini reviews them with the test and lint results in hand. They go back and forth until the tests pass, lint is clean and no blocking finding is left."),
-    form, el("h2", {}, "Your recent runs"), recent);
+  // The same three parties, colours and order as the run page's conversation: a preview of what a run shows.
+  const model = (name, fallback) => (status && status[name]) || fallback;
+  const intro = el("section", { class: "intro", "aria-label": "How a review works" },
+    el("div", { class: "party" }, el("div", { class: "who gen" }, `Generator · ${model("generator_model", "Groq")}`),
+      el("p", {}, "Writes the code and its tests, then revises: accepts or declines each finding, with a reason.")),
+    el("div", { class: "party" }, el("div", { class: "who ref" }, "Evidence and rulings"),
+      el("p", {}, "Tests and lint run every round. Fixed rules settle disagreements; neither model can overrule a failing test.")),
+    el("div", { class: "party" }, el("div", { class: "who rev" }, `Reviewer · ${model("reviewer_model", "Gemini")}`),
+      el("p", {}, "Reviews with the results in hand. Withdraws or maintains a finding when it is declined.")),
+    el("p", { class: "settled" }, "A run is done when the tests pass, lint is clean and no blocking finding is left."));
+  show(el("h1", {}, "New review"), intro, form, el("h2", {}, "Your recent runs"), recent);
   task.focus();
 
   // prompt files wrap at a fixed width: join single line breaks, keep blank-line paragraphs
