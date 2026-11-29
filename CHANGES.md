@@ -354,6 +354,24 @@ Each decision lists the alternatives considered and who made the call ("user" or
 - **`TECHNICAL_NOTE.md`:** the five questions plus "what would worry you most".
 - **Stopped tracking local design-tool context** (`PRODUCT.md`, `.impeccable/`): it isn't part of the deliverable.
 
+### Step 12: landing page fixes from a design critique
+A structured critique of the "New review" screen (usability heuristics plus an automated design detector) scored it
+26/40. Its top problem for a live demo: **picking an example silently replaced whatever you had typed.**
+- **Examples come first.** "Start from an example (optional)" now sits above the task box; it is the quickest way
+  in. The labels read `render_table: HTML injection, no escaping` instead of nested parentheses.
+- **Your text is protected.** Loading an example over text you wrote shows "The example replaced the text you
+  wrote. Put my text back" (an undo, rather than a confirmation dialog).
+- **Examples load as flowing text.** The prompt files' fixed-width line breaks are joined, as the run page already
+  did.
+- **Options are explained and in the right order.**
+  - "Review rounds, at most" says what a round is.
+  - The demo checkbox sits in an Options group *before* the Start button (it used to come after it, visually and
+    in keyboard order), with a larger click target.
+- **The submit row sets expectations.** "Runs one at a time and usually takes 2 to 5 minutes". The button shows
+  "Starting…" while the request is in flight, and Ctrl/⌘+Enter also starts a run.
+- **Fix found along the way: UI files are now served with `Cache-Control: no-cache`.** Without it, browsers kept the
+  old `app.js` and `app.css` after a deploy and ran the old UI against the new API. A test checks the header.
+
 ## 4. Removed or deliberately not built
 
 **Removed:**
