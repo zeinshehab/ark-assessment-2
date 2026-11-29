@@ -48,11 +48,27 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
 textarea, select, input[type=number] { width: 100%; font: inherit; color: var(--ink); background: var(--surface);
   border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
-.row { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; margin-top: 14px; }
-.row > div { flex: 1 1 200px; }
-.row .narrow { flex: 0 0 120px; }
-.check { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 0; }
-.hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 0; padding: 6px 0;
+         cursor: pointer; min-height: 32px; }
+.check input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--gen); }
+.hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+
+/* new review form: example → task → options → start */
+.new-review label.spaced { margin-top: 20px; }
+.new-review .optional { font-weight: 400; color: var(--muted); }
+.new-review .replaced:empty { display: none; }
+.options { border: 0; border-top: 1px solid var(--line); margin: 22px 0 0; padding: 14px 0 0;
+           display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; align-items: start; }
+.options legend { font-weight: 600; padding: 0; float: left; width: 100%; margin-bottom: 8px; grid-column: 1 / -1; }
+.option label { font-weight: 400; }
+.option input[type=number] { width: 96px; }
+.submit-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 22px;
+              padding-top: 18px; border-top: 1px solid var(--line); }
+.submit-row .hint { margin: 0; }
+kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+      padding: 0 5px; color: var(--ink); background: var(--paper); }
+button.link { border: 0; background: none; padding: 0; color: var(--gen); text-decoration: underline;
+              text-underline-offset: 2px; font-size: inherit; }
 button { font: inherit; cursor: pointer; border-radius: 8px; padding: 9px 18px; border: 1px solid var(--line);
          background: var(--surface); color: var(--ink); }
 button.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
@@ -157,6 +173,7 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 @media (max-width: 800px) {
   .top, main { padding-left: 16px; padding-right: 16px; }
   .health { margin-left: 0; }
+  .options { grid-template-columns: 1fr; }
   .voices { grid-template-columns: 1fr; }
   .who.ref, .who.rev { display: none; }
   .col.gen, .col.rev { padding: 8px 0; }
