@@ -46,7 +46,7 @@ function problemText(body, code) {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const tokens = (u) => (u ? (u.prompt_tokens || 0) + (u.completion_tokens || 0) : 0);
-const kTokens = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+const kTokens = (n) => (n >= 1000 ? `${Number((n / 1000).toFixed(1))}k` : String(n));  // 190k, 4.4k
 function duration(seconds) {
   if (seconds === null || seconds === undefined) return null;
   const m = Math.floor(seconds / 60), s = Math.round(seconds % 60);
@@ -72,8 +72,8 @@ async function refreshStatus() {
       provider("groq", "Groq"), provider("gemini", "Gemini"),
       el("span", {}, q.running || q.waiting ? `${q.running} running, ${q.waiting} waiting` : "Queue empty"),
       el("span", { title: "Generator tokens used today / daily budget" },
-        `${kTokens(status.tokens_today.generator)} of ${kTokens(status.tokens_today.generator_budget)} tokens`),
-      el("span", { title: "Running version" }, `v ${status.version.slice(0, 7)}`));
+        `${kTokens(status.tokens_today.generator)} of ${kTokens(status.tokens_today.generator_budget)} generator tokens today`),
+      el("span", { title: "Running version" }, `version ${status.version.slice(0, 7)}`));
   } catch (error) {
     health.replaceChildren(el("span", {}, el("span", { class: "dot down" }), "Service unreachable"));
   }
