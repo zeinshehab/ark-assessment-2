@@ -1,24 +1,32 @@
 /* Crosscheck: direction A, "Two voices". The generator and the reviewer each get a colour; the evidence and the
    referee (tests, lint, the orchestrator's rulings) sit between them in neutral grey. System fonts only: the page
    loads nothing from other sites (CSP default-src 'self'). */
+/* Each colour is one light/dark pair. The page uses the system theme until the visitor picks one with the header
+   toggle (theme.js sets data-theme on <html>, which pins color-scheme; light-dark() then picks the matching side). */
 :root {
-  color-scheme: light dark;  /* native controls and scrollbars follow the theme */
-  --paper: #F6F7F9; --surface: #FFFFFF; --ink: #1C2230; --muted: #4E5768; --line: #DDE1E8;
-  --gen: #4A4FD1; --gen-soft: #ECEDFC; --rev: #0D7F80; --rev-soft: #E3F3F2;
-  --pass: #1F7A45; --pass-soft: #E4F3EA; --block: #B4352B; --block-soft: #FBE9E7;
-  --warn: #8A5F00; --warn-soft: #FFF4DA; --major: #7A3E9D;
+  color-scheme: light dark;  /* also makes native controls and scrollbars follow the theme */
+  --paper:      light-dark(#F6F7F9, #161A22);
+  --surface:    light-dark(#FFFFFF, #1E2430);
+  --ink:        light-dark(#1C2230, #E7EAF0);
+  --muted:      light-dark(#4E5768, #9AA3B5);
+  --line:       light-dark(#DDE1E8, #333B4B);
+  --gen:        light-dark(#4A4FD1, #9EA2FF);
+  --gen-soft:   light-dark(#ECEDFC, #262A4A);
+  --rev:        light-dark(#0D7F80, #4FC4C5);
+  --rev-soft:   light-dark(#E3F3F2, #173536);
+  --pass:       light-dark(#1F7A45, #5BC98A);
+  --pass-soft:  light-dark(#E4F3EA, #183326);
+  --block:      light-dark(#B4352B, #F08A7E);
+  --block-soft: light-dark(#FBE9E7, #3A1F1C);
+  --warn:       light-dark(#8A5F00, #E8BD55);
+  --warn-soft:  light-dark(#FFF4DA, #3A2F14);
+  --major:      light-dark(#7A3E9D, #C79BE6);
   --radius: 10px;
   --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #161A22; --surface: #1E2430; --ink: #E7EAF0; --muted: #9AA3B5; --line: #333B4B;
-    --gen: #9EA2FF; --gen-soft: #262A4A; --rev: #4FC4C5; --rev-soft: #173536;
-    --pass: #5BC98A; --pass-soft: #183326; --block: #F08A7E; --block-soft: #3A1F1C;
-    --warn: #E8BD55; --warn-soft: #3A2F14; --major: #C79BE6;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
 code, pre, textarea.code { font-family: var(--mono); font-size: 14px; }
@@ -37,6 +45,15 @@ h2 { font-size: 19px; margin: 36px 0 12px; }
 nav a { color: var(--muted); text-decoration: none; margin-right: 18px; padding: 4px 0; }
 nav a.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
 .health { margin-left: auto; display: flex; gap: 16px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+
+/* theme toggle: shows the theme you would switch to (moon in light, sun in dark) */
+.theme-toggle { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; flex: none;
+                border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); }
+.theme-toggle:hover { color: var(--ink); border-color: var(--muted); }
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle[data-showing="dark"] .icon-sun { display: block; }
+.theme-toggle[data-showing="dark"] .icon-moon { display: none; }
+@media (pointer: coarse) { .theme-toggle { width: 44px; height: 44px; } }
 .health .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--pass); }
 .health .dot.half_open { background: var(--warn); }
 .health .dot.open, .health .dot.down { background: var(--block); }
@@ -196,6 +213,8 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 @media (max-width: 800px) {
   .top, main { padding-left: 16px; padding-right: 16px; }
   .health { margin-left: 0; }
+  .top { position: relative; }
+  .theme-toggle { position: absolute; top: 10px; right: 16px; }  /* stays top-right while the header wraps */
   .options { grid-template-columns: 1fr; }
   .intro { grid-template-columns: 1fr; gap: 14px; }
   .intro .who.ref, .intro .who.rev { display: block; text-align: left; }
